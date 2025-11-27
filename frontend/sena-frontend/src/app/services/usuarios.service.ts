@@ -6,24 +6,41 @@ import { Observable } from 'rxjs';
   providedIn: 'root'
 })
 export class UsuariosService {
+  
+  // Ajusta esta URL según tu backend
+  private apiUrl = 'http://localhost:8000/usuarios';
 
-  private apiUrl = 'http://localhost:8000/usuarios'; // FastAPI endpoint
+  constructor(private http: HttpClient) { }
 
-  constructor(private http: HttpClient) {}
-
+  // Obtener todos los usuarios
   getUsuarios(): Observable<any[]> {
     return this.http.get<any[]>(this.apiUrl);
   }
 
-  crearUsuario(data: any) {
-  return this.http.post('http://localhost:8000/usuarios', data);
-}
-
-
-
-   // ✅ Eliminar usuario
-  deleteUsuario(id: number) {
-    return this.http.delete(`${this.apiUrl}/${id}`);
+  // Crear un nuevo usuario
+  crearUsuario(usuario: any): Observable<any> {
+    return this.http.post<any>(this.apiUrl, usuario);
   }
 
+  // Eliminar usuario por ID
+  deleteUsuario(id: number): Observable<any> {
+    return this.http.delete<any>(`${this.apiUrl}/${id}`);
+  }
+
+  // Obtener usuario por ID
+  obtenerUsuarioPorId(id: number): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/${id}`);
+  }
+
+  // Actualizar usuario
+  actualizarUsuario(id: number, usuario: any): Observable<any> {
+    return this.http.put<any>(`${this.apiUrl}/${id}`, usuario);
+  }
+
+  // Cargar usuarios desde Excel
+  cargarExcel(archivo: File): Observable<any> {
+    const formData = new FormData();
+    formData.append('file', archivo);
+    return this.http.post<any>(`${this.apiUrl}/cargar-excel`, formData);
+  }
 }
