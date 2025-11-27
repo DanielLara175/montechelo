@@ -1,0 +1,15 @@
+fastapi
+uvicorn
+sqlalchemy
+pymysql
+python-dotenv
+pandas
+openpyxl
+pydantic[email]
+email-validator
+cryptography
+pandas
+openpyxl
+mysql-connector-python==8.2.0
+websockets==12.0
+python-multipart
