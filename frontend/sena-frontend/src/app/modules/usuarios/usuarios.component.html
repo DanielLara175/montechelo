@@ -1,0 +1,137 @@
+<div class="usuarios-container">
+  
+  <!-- Encabezado -->
+  <div class="usuarios-header">
+    <div class="header-content">
+      <h1>👥 Gestión de Usuarios</h1>
+      <p class="subtitle">Administra los usuarios del sistema</p>
+    </div>
+    
+    <div class="btn-group">
+      <button 
+        routerLink="crear" 
+        class="btn btn-primary"
+      >
+        ➕ Agregar Usuario
+      </button>
+      
+      <button 
+        routerLink="/usuarios/cargar-excel" 
+        class="btn btn-success"
+      >
+        📄 Cargar Excel
+      </button>
+    </div>
+  </div>
+
+  <!-- Buscador -->
+  <div class="search-container">
+    <div class="search-wrapper">
+      <span class="search-icon">🔍</span>
+      <input 
+        type="text" 
+        class="search-input" 
+        placeholder="Buscar por nombre o email..."
+        [(ngModel)]="searchTerm"
+        (input)="filtrarUsuarios()"
+      >
+    </div>
+  </div>
+
+  <!-- Indicador de carga -->
+  <div class="loading-container" *ngIf="cargando">
+    <div class="spinner-large"></div>
+    <p>Cargando usuarios...</p>
+  </div>
+
+  <!-- Mensaje de error -->
+  <div class="error-container" *ngIf="errorMsg && !cargando">
+    <div class="error-card">
+      <span class="error-icon">⚠️</span>
+      <p>{{ errorMsg }}</p>
+    </div>
+  </div>
+
+  <!-- Tabla de usuarios -->
+  <div class="table-container" *ngIf="!cargando && !errorMsg">
+    <table *ngIf="usuariosPaginados.length > 0">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nombre</th>
+          <th>Email</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let usuario of usuariosPaginados" class="table-row">
+          <td class="td-id">{{ usuario.id }}</td>
+          <td class="td-nombre">{{ usuario.name }}</td>
+          <td class="td-email">{{ usuario.email }}</td>
+          <td class="td-acciones">
+            <button 
+              (click)="eliminarUsuario(usuario.id)" 
+              class="btn btn-danger"
+              title="Eliminar usuario"
+            >
+              🗑️ Eliminar
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Estado vacío -->
+    <div class="empty-state" *ngIf="usuariosFiltrados.length === 0 && usuarios.length > 0">
+      <div class="empty-icon">🔍</div>
+      <h3>No se encontraron resultados</h3>
+      <p>No hay usuarios que coincidan con "{{ searchTerm }}"</p>
+    </div>
+
+    <div class="empty-state" *ngIf="usuarios.length === 0">
+      <div class="empty-icon">📋</div>
+      <h3>No hay usuarios registrados</h3>
+      <p>Comienza agregando tu primer usuario</p>
+      <button routerLink="crear" class="btn btn-primary" style="margin-top: 16px;">
+        ➕ Crear primer usuario
+      </button>
+    </div>
+  </div>
+
+  <!-- Paginación -->
+  <div class="pagination-container" *ngIf="!cargando && usuariosFiltrados.length > 0">
+    <div class="pagination-info">
+      Mostrando <strong>{{ rangoInicio }}</strong> - <strong>{{ rangoFin }}</strong> 
+      de <strong>{{ usuariosFiltrados.length }}</strong> usuarios
+    </div>
+
+    <div class="pagination-controls">
+      <button 
+        class="btn btn-secondary btn-pagination" 
+        (click)="cambiarPagina(paginaActual - 1)"
+        [disabled]="paginaActual === 1"
+      >
+        ‹ Anterior
+      </button>
+
+      <button 
+        *ngFor="let pagina of paginas" 
+        class="btn btn-secondary btn-pagination"
+        [class.active]="pagina === paginaActual"
+        (click)="cambiarPagina(pagina)"
+      >
+        {{ pagina }}
+      </button>
+
+      <button 
+        class="btn btn-secondary btn-pagination" 
+        (click)="cambiarPagina(paginaActual + 1)"
+        [disabled]="paginaActual === totalPaginas"
+      >
+        Siguiente ›
+      </button>
+    </div>
+  </div>
+
+</div>

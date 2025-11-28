@@ -1,0 +1,8 @@
+# Ignorar MySQL data
+mysql_data/
+
+# Ignorar dependencias y temporales
+node_modules/
+dist/
+*.log
+*.tmp

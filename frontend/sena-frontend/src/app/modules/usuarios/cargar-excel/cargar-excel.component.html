@@ -1,0 +1,213 @@
+<!-- frontend/sena-frontend/src/app/modules/agregar-usuario/cargar-excel/cargar-excel.component.html -->
+
+<div class="excel-container">
+  
+  <!-- HEADER -->
+  <div class="header-section">
+    <h1 class="title">📊 Carga de Usuarios desde Excel</h1>
+    <p class="subtitle">Base de datos: <strong>lara_bs</strong> | Tabla: <strong>usuarios (main, email)</strong></p>
+  </div>
+
+  <!-- UPLOAD -->
+  <div class="upload-section card">
+    <div class="upload-area">
+      <input 
+        type="file" 
+        id="fileInput" 
+        accept=".xlsx,.xls" 
+        (change)="onFileSelected($event)"
+        class="file-input"
+      />
+      <label for="fileInput" class="file-label">
+        <span class="upload-icon">📁</span>
+        <span class="upload-text">
+          {{ selectedFile ? selectedFile.name : 'Selecciona un archivo Excel (debe tener columnas: main, email)' }}
+        </span>
+      </label>
+    </div>
+
+    <button 
+      class="btn btn-primary"
+      [disabled]="!selectedFile || isUploading"
+      (click)="uploadExcel()"
+    >
+      {{ isUploading ? 'Validando...' : '🔍 Validar Excel' }}
+    </button>
+
+    <!-- Progreso -->
+    <div class="progress-section" *ngIf="isUploading || uploadProgress > 0">
+      <div class="progress-bar">
+        <div class="progress-fill" [style.width.%]="uploadProgress"></div>
+      </div>
+      <p class="progress-text">{{ uploadMessage }} - {{ uploadProgress }}%</p>
+    </div>
+  </div>
+
+  <!-- INFO CARDS -->
+  <div class="info-cards" *ngIf="excelData.length > 0">
+    <div class="info-card card">
+      <div class="info-icon">📄</div>
+      <div class="info-content">
+        <h3>{{ totalRows }}</h3>
+        <p>Filas Totales</p>
+      </div>
+    </div>
+
+    <div class="info-card card">
+      <div class="info-icon">✅</div>
+      <div class="info-content">
+        <h3>{{ canInsertCount }}</h3>
+        <p>Nuevos Registros</p>
+      </div>
+    </div>
+
+    <div class="info-card card" [class.warning]="fileDuplicateCount > 0">
+      <div class="info-icon">⚠️</div>
+      <div class="info-content">
+        <h3>{{ fileDuplicateCount }}</h3>
+        <p>Duplicados en Archivo</p>
+      </div>
+    </div>
+
+    <div class="info-card card" [class.error]="dbDuplicateCount > 0">
+      <div class="info-icon">🔴</div>
+      <div class="info-content">
+        <h3>{{ dbDuplicateCount }}</h3>
+        <p>Ya en Base de Datos</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALERTAS DE DUPLICADOS -->
+  <div class="alert alert-warning" *ngIf="fileDuplicateCount > 0">
+    <span class="alert-icon">⚠️</span>
+    <div class="alert-content">
+      <strong>Duplicados en el Archivo:</strong> {{ fileDuplicateCount }} emails repetidos dentro del Excel.
+      <button class="btn btn-sm btn-warning" (click)="removeDuplicates()">
+        Eliminar Duplicados del Archivo
+      </button>
+    </div>
+  </div>
+
+  <div class="alert alert-danger" *ngIf="dbDuplicateCount > 0">
+    <span class="alert-icon">🔴</span>
+    <div class="alert-content">
+      <strong>Emails Existentes en BD:</strong> {{ dbDuplicateCount }} emails ya registrados.
+      <details>
+        <summary>Ver emails duplicados</summary>
+        <ul>
+          <li *ngFor="let email of dbDuplicates">{{ email }}</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+
+  <!-- BOTÓN GUARDAR EN BD -->
+  <div class="save-section" *ngIf="excelData.length > 0 && canInsertCount > 0">
+    <button 
+      class="btn btn-success btn-large"
+      [disabled]="isSaving"
+      (click)="saveToDatabase(true)"
+    >
+      {{ isSaving ? 'Guardando...' : '💾 Guardar ' + canInsertCount + ' Registros en Base de Datos' }}
+    </button>
+    <p class="save-note">Los emails duplicados serán omitidos automáticamente</p>
+  </div>
+
+  <!-- RESULTADO DE GUARDADO -->
+  <div class="alert alert-success" *ngIf="saveResult">
+    <span class="alert-icon">✅</span>
+    <div class="alert-content">
+      <strong>¡Guardado Exitoso!</strong><br>
+      Se insertaron <strong>{{ saveResult.inserted }}</strong> registros en la base de datos.
+      <div *ngIf="saveResult.errors.length > 0" class="errors-list">
+        <p><strong>Errores encontrados:</strong></p>
+        <ul>
+          <li *ngFor="let error of saveResult.errors">
+            {{ error.email }}: {{ error.error }}
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABLA DE DATOS -->
+  <div class="data-section card" *ngIf="excelData.length > 0">
+    <div class="section-header">
+      <h2>📊 Vista Previa de Datos</h2>
+      <div class="section-actions">
+        <input 
+          type="text" 
+          class="search-input" 
+          placeholder="🔍 Buscar..."
+          [(ngModel)]="searchTerm"
+          (input)="onSearch()"
+        />
+        <button 
+          class="btn btn-secondary"
+          (click)="toggleEditMode()"
+        >
+          {{ editMode ? '🔒 Bloquear' : '✏️ Editar' }}
+        </button>
+        <button 
+          class="btn btn-info"
+          (click)="exportExcel()"
+        >
+          📥 Exportar Excel
+        </button>
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th *ngFor="let col of columns">{{ col }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of filteredData; let i = index">
+            <td>{{ i + 1 }}</td>
+            <td *ngFor="let col of columns" (click)="startEdit(i, col)">
+              <input 
+                *ngIf="isEditing(i, col); else displayValue"
+                type="text"
+                [value]="row[col]"
+                (blur)="saveEdit(i, col, $any($event.target).value)"
+                (keyup.enter)="saveEdit(i, col, $any($event.target).value)"
+                class="edit-input"
+                autofocus
+              />
+              <ng-template #displayValue>
+                <span [class.editable]="editMode">{{ row[col] }}</span>
+              </ng-template>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-info">
+      Mostrando {{ filteredData.length }} de {{ excelData.length }} filas
+    </div>
+  </div>
+
+  <!-- GRÁFICOS -->
+  <div class="charts-section" *ngIf="excelData.length > 0">
+    <div class="chart-card card">
+      <h3>📊 Distribución de Dominios</h3>
+      <div style="position: relative; height: 350px;">
+        <canvas id="pieChart"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card card">
+      <h3>📈 Primeros Usuarios</h3>
+      <div style="position: relative; height: 350px;">
+        <canvas id="barChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+</div>

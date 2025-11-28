@@ -1,0 +1,77 @@
+<div class="container">
+  <div class="form-card">
+    <div class="form-header">
+      <h2>➕ Crear Nuevo Usuario</h2>
+      <p class="subtitle">Completa la información del usuario</p>
+    </div>
+
+    <form #usuarioForm="ngForm" (ngSubmit)="guardarUsuario(usuarioForm)" class="usuario-form">
+      
+      <div class="form-group">
+        <label for="name">
+          <span class="label-icon">👤</span>
+          Nombre completo
+        </label>
+        <input 
+          type="text" 
+          id="name"
+          [(ngModel)]="usuario.name" 
+          name="name" 
+          placeholder="Ej: Juan Pérez" 
+          required 
+          #nameInput="ngModel"
+          class="form-control"
+          [class.invalid]="nameInput.invalid && nameInput.touched"
+        />
+        <span class="error-message" *ngIf="nameInput.invalid && nameInput.touched">
+          ⚠️ El nombre es obligatorio
+        </span>
+      </div>
+
+      <div class="form-group">
+        <label for="email">
+          <span class="label-icon">📧</span>
+          Correo electrónico
+        </label>
+        <input 
+          type="email" 
+          id="email"
+          [(ngModel)]="usuario.email" 
+          name="email" 
+          placeholder="Ej: usuario@ejemplo.com" 
+          required 
+          email
+          #emailInput="ngModel"
+          class="form-control"
+          [class.invalid]="emailInput.invalid && emailInput.touched"
+        />
+        <span class="error-message" *ngIf="emailInput.invalid && emailInput.touched">
+          <span *ngIf="emailInput.errors?.['required']">⚠️ El correo es obligatorio</span>
+          <span *ngIf="emailInput.errors?.['email']">⚠️ Ingresa un correo válido</span>
+        </span>
+      </div>
+
+      <div class="form-actions">
+        <button 
+          type="button" 
+          class="btn btn-secondary" 
+          (click)="cancelar()"
+          [disabled]="isLoading"
+        >
+          ✖ Cancelar
+        </button>
+        
+        <button 
+          type="submit" 
+          class="btn btn-primary"
+          [disabled]="usuarioForm.invalid || isLoading"
+        >
+          <span *ngIf="!isLoading">✓ Guardar Usuario</span>
+          <span *ngIf="isLoading">
+            <span class="spinner"></span> Guardando...
+          </span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
